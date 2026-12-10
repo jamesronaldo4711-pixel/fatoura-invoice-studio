@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فاتورة — استوديو الفواتير وعروض الأسعار</title>
+<meta name="description" content="أداة عربية لإنشاء الفواتير وعروض الأسعار مع ضريبة القيمة المضافة والطباعة والتصدير. تعمل بالكامل داخل المتصفح.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark">ف</div>
+      <div>
+        <strong data-i18n="brand">فاتورة</strong>
+        <small data-i18n="brandSub">استوديو الفواتير</small>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn is-active" data-view="dashboard"><span class="ic">▦</span><span data-i18n="navDash">لوحة التحكم</span></button>
+      <button class="nav-btn" data-view="invoices"><span class="ic">▤</span><span data-i18n="navInv">الفواتير</span></button>
+      <button class="nav-btn" data-view="clients"><span class="ic">☰</span><span data-i18n="navClients">العملاء</span></button>
+      <button class="nav-btn" data-view="settings"><span class="ic">⚙</span><span data-i18n="navSettings">الإعدادات</span></button>
+    </nav>
+    <div class="side-foot">
+      <button class="ghost-btn" id="langToggle">EN</button>
+      <button class="ghost-btn" id="btnExport" data-i18n="backup">نسخة احتياطية</button>
+      <label class="ghost-btn file-btn"><span data-i18n="restore">استرجاع</span><input type="file" id="fileRestore" accept="application/json" hidden></label>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle" data-i18n="navDash">لوحة التحكم</h1>
+        <p class="sub" id="viewSub"></p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="btnNewInvoice" data-i18n="newInvoice">فاتورة جديدة</button>
+      </div>
+    </header>
+
+    <section class="view is-active" id="view-dashboard">
+      <div class="stats">
+        <div class="stat"><span data-i18n="stTotal">إجمالي المفوتر</span><strong id="stTotal">0</strong></div>
+        <div class="stat"><span data-i18n="stPaid">المحصّل</span><strong id="stPaid">0</strong></div>
+        <div class="stat"><span data-i18n="stDue">المتبقي</span><strong id="stDue">0</strong></div>
+        <div class="stat"><span data-i18n="stOverdue">متأخر</span><strong id="stOverdue">0</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="recent">أحدث الفواتير</h2></div>
+        <div class="table-wrap"><table class="tbl" id="recentTable"></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-invoices">
+      <div class="toolbar">
+        <input type="search" id="searchInvoices" class="input" placeholder="ابحث برقم الفاتورة أو اسم العميل" data-i18n-ph="searchPh">
+        <select id="filterStatus" class="input select">
+          <option value="" data-i18n="allStatus">كل الحالات</option>
+          <option value="draft" data-i18n="stDraft">مسودة</option>
+          <option value="sent" data-i18n="stSent">مرسلة</option>
+          <option value="paid" data-i18n="stPaidOnly">مدفوعة</option>
+        </select>
+      </div>
+      <div class="card"><div class="table-wrap"><table class="tbl" id="invoiceTable"></table></div></div>
+    </section>
+
+    <section class="view" id="view-clients">
+      <div class="card"><div class="table-wrap"><table class="tbl" id="clientTable"></table></div></div>
+    </section>
+
+    <section class="view" id="view-settings">
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="companyData">بيانات المنشأة</h2></div>
+        <div class="grid2">
+          <label class="field"><span data-i18n="fCompany">اسم المنشأة</span><input id="setCompany" class="input"></label>
+          <label class="field"><span data-i18n="fPhone">الهاتف</span><input id="setPhone" class="input"></label>
+          <label class="field"><span data-i18n="fEmail">البريد</span><input id="setEmail" class="input"></label>
+          <label class="field"><span data-i18n="fAddress">العنوان</span><input id="setAddress" class="input"></label>
+          <label class="field"><span data-i18n="fTaxId">الرقم الضريبي</span><input id="setTaxId" class="input"></label>
+          <label class="field"><span data-i18n="fBank">بيانات التحويل البنكي</span><input id="setBank" class="input"></label>
+          <label class="field"><span data-i18n="fTaxRate">نسبة الضريبة %</span><input id="setTaxRate" class="input" type="number" min="0" max="100" step="0.5"></label>
+          <label class="field"><span data-i18n="fCurrency">العملة</span>
+            <select id="setCurrency" class="input select">
+              <option value="EGP">EGP — جنيه مصري</option>
+              <option value="SAR">SAR — ريال سعودي</option>
+              <option value="AED">AED — درهم إماراتي</option>
+              <option value="USD">USD — دولار</option>
+              <option value="EUR">EUR — يورو</option>
+            </select>
+          </label>
+        </div>
+        <div class="card-foot"><button class="btn btn-primary" id="btnSaveSettings" data-i18n="save">حفظ</button><span class="hint" id="saveHint"></span></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-editor">
+      <div class="editor-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 id="editorTitle" data-i18n="newInvoice">فاتورة جديدة</h2>
+            <div class="head-actions">
+              <select id="invStatus" class="input select small">
+                <option value="draft" data-i18n="stDraft">مسودة</option>
+                <option value="sent" data-i18n="stSent">مرسلة</option>
+                <option value="paid" data-i18n="stPaidOnly">مدفوعة</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid2">
+            <label class="field"><span data-i18n="fNumber">رقم الفاتورة</span><input id="invNumber" class="input"></label>
+            <label class="field"><span data-i18n="fDate">التاريخ</span><input id="invDate" class="input" type="date"></label>
+            <label class="field"><span data-i18n="fDue">تاريخ الاستحقاق</span><input id="invDue" class="input" type="date"></label>
+            <label class="field"><span data-i18n="fClient">العميل</span>
+              <select id="invClient" class="input select"></select>
+            </label>
+          </div>
+          <div class="items-head">
+            <span data-i18n="colDesc">الوصف</span><span data-i18n="colQty">الكمية</span><span data-i18n="colPrice">سعر الوحدة</span><span data-i18n="colDisc">خصم %</span><span data-i18n="colLine">الإجمالي</span><span></span>
+          </div>
+          <div id="itemsBody" class="items-body"></div>
+          <button class="ghost-btn add-line" id="btnAddItem">+ <span data-i18n="addLine">إضافة بند</span></button>
+          <label class="field mt"><span data-i18n="fNotes">ملاحظات</span><textarea id="invNotes" class="input" rows="2"></textarea></label>
+          <div class="totals" id="editorTotals"></div>
+          <div class="card-foot">
+            <button class="btn btn-primary" id="btnSaveInvoice" data-i18n="saveInvoice">حفظ الفاتورة</button>
+            <button class="btn" id="btnPrint" data-i18n="print">طباعة / PDF</button>
+            <button class="btn btn-danger" id="btnDeleteInvoice" data-i18n="delete">حذف</button>
+            <span class="hint" id="editorHint"></span>
+          </div>
+        </div>
+        <div class="card side-card">
+          <div class="card-head"><h2 data-i18n="clientBox">بيانات العميل</h2></div>
+          <label class="field"><span data-i18n="fClientName">الاسم</span><input id="clName" class="input"></label>
+          <label class="field"><span data-i18n="fClientPhone">الهاتف</span><input id="clPhone" class="input" inputmode="tel"></label>
+          <label class="field"><span data-i18n="fClientAddress">العنوان</span><input id="clAddress" class="input"></label>
+          <label class="field"><span data-i18n="fClientTax">الرقم الضريبي</span><input id="clTaxId" class="input"></label>
+          <button class="btn" id="btnSaveClient" data-i18n="saveClient">حفظ العميل</button>
+          <p class="hint" data-i18n="clientHint">العميل الجديد بيتحفظ تلقائيًا مع الفاتورة.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="printRoot"></div>
+<script src="app.js"></script>
+</body>
+</html>
